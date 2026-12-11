@@ -45,3 +45,7 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Project architecture
+
+- Reusable interactive controls live in `src/components/ui/` so pages share behavior and visual variants.
