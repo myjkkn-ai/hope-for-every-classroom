@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowRight,
   BriefcaseBusiness,
@@ -11,9 +12,10 @@ import {
   NotebookPen,
   Sparkles,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { getCareerPlan } from "@/lib/career-planner.functions";
 import { supportOptions, type SupportOption } from "@/lib/support-options";
 
 const supportGroups = [
@@ -42,6 +44,10 @@ const supportGroups = [
 
 function scrollToSupport() {
   document.getElementById("support")?.scrollIntoView({ behavior: "smooth" });
+}
+
+function scrollToCareerPlanner() {
+  document.getElementById("career-planner")?.scrollIntoView({ behavior: "smooth" });
 }
 
 function SupportCard({ option, active, onChoose }: { option: SupportOption; active: boolean; onChoose: (option: SupportOption) => void }) {
@@ -76,6 +82,12 @@ function Index() {
   const [activeStep, setActiveStep] = useState(0);
   const [selectedSupport, setSelectedSupport] = useState<SupportOption | null>(null);
   const [requestSent, setRequestSent] = useState(false);
+  const [interests, setInterests] = useState("");
+  const [goals, setGoals] = useState("");
+  const [careerPlan, setCareerPlan] = useState<string | null>(null);
+  const [plannerError, setPlannerError] = useState<string | null>(null);
+  const [isPlanning, setIsPlanning] = useState(false);
+  const requestCareerPlan = useServerFn(getCareerPlan);
   const steps = ["Choose what you need", "See your support plan", "Send your request"];
 
   const chooseSupport = (option: SupportOption) => {
@@ -96,6 +108,26 @@ function Index() {
       support_type: selectedSupport.kind,
       support_option: selectedSupport.id,
     });
+  };
+
+  const createCareerPlan = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (interests.trim().length < 3 || goals.trim().length < 3) {
+      setPlannerError("Please share a little about both your interests and your education goal.");
+      return;
+    }
+
+    setIsPlanning(true);
+    setPlannerError(null);
+    setCareerPlan(null);
+    try {
+      const result = await requestCareerPlan({ data: { interests, goals } });
+      setCareerPlan(result.plan);
+    } catch {
+      setPlannerError("The career guide is not available right now. Please try again soon.");
+    } finally {
+      setIsPlanning(false);
+    }
   };
 
   return (
@@ -121,7 +153,7 @@ function Index() {
            <p className="mt-6 max-w-lg text-lg leading-8 text-muted-foreground">EduHope connects students with career guidance, small education help, books, and stationery to keep learning.</p>
           <div className="mt-8 flex flex-wrap gap-3">
              <Button onClick={scrollToSupport}>Explore support <ArrowRight className="size-4" /></Button>
-             <Button variant="quiet" onClick={() => document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" })}><CircleHelp className="size-4" /> How EduHope helps</Button>
+             <Button variant="quiet" onClick={scrollToCareerPlanner}><CircleHelp className="size-4" /> Get career guidance</Button>
           </div>
           <div className="mt-9 flex items-center gap-3 text-sm font-semibold text-muted-foreground"><span className="flex -space-x-2"><span className="grid size-8 place-items-center rounded-full border-2 border-background bg-mint text-mint-foreground">A</span><span className="grid size-8 place-items-center rounded-full border-2 border-background bg-sun text-sun-foreground">R</span><span className="grid size-8 place-items-center rounded-full border-2 border-background bg-sky text-sky-foreground">N</span></span> Joined by 2,400+ hopeful learners</div>
         </div>
@@ -138,6 +170,26 @@ function Index() {
         <div className="mx-auto max-w-6xl px-5 sm:px-8"><div className="max-w-2xl"><p className="text-sm font-bold text-primary">MADE FOR YOU</p><h2 className="mt-1 text-3xl font-black">Choose the help you need today</h2><p className="mt-3 text-muted-foreground">Start with one request. You can return when another kind of support would help.</p></div>
           <div className="mt-8 grid gap-5 lg:grid-cols-3">{supportGroups.map(({ kind, title, description, icon: Icon, tone }) => <section key={kind} className="rounded-lg border border-border bg-card p-5"><span className={`grid size-11 place-items-center rounded-md ${tone}`}><Icon className="size-5" /></span><h3 className="mt-5 text-xl font-black">{title}</h3><p className="mt-2 min-h-12 text-sm leading-6 text-muted-foreground">{description}</p><div className="mt-5 grid gap-3">{supportOptions.filter((option) => option.kind === kind).map((option) => <SupportCard key={option.id} option={option} active={selectedSupport?.id === option.id} onChoose={chooseSupport} />)}</div></section>)}</div>
           <div className="mt-8 flex flex-col gap-4 rounded-lg border border-primary bg-accent p-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-bold text-primary">YOUR REQUEST</p><h3 className="mt-1 text-xl font-black">{selectedSupport ? selectedSupport.title : "Choose a support option to begin"}</h3><p className="mt-1 text-sm text-muted-foreground">{requestSent ? "Your request is ready for a support volunteer to review." : selectedSupport ? selectedSupport.detail : "Your chosen support will appear here."}</p></div><Button disabled={!selectedSupport || requestSent} onClick={sendSupportRequest}>{requestSent ? "Request sent" : "Send request"}{requestSent ? <CheckCircle2 className="size-4" /> : <ArrowRight className="size-4" />}</Button></div>
+        </div>
+      </section>
+
+      <section id="career-planner" className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+        <div className="grid gap-8 lg:grid-cols-[.86fr_1.14fr] lg:items-start">
+          <div>
+            <p className="flex items-center gap-2 text-sm font-bold text-primary"><Sparkles className="size-4" /> CAREER GUIDANCE</p>
+            <h2 className="mt-2 text-3xl font-black leading-tight">Find a direction that feels like you.</h2>
+            <p className="mt-4 max-w-md leading-7 text-muted-foreground">Tell EduHope what interests you and what you hope to achieve. You will get a few possible paths and learning steps you can start with.</p>
+            <div className="mt-6 border-l-4 border-secondary pl-4"><p className="font-bold">Practical, not perfect</p><p className="mt-1 text-sm leading-6 text-muted-foreground">Your guide is a starting point. Take your time, talk with people you trust, and keep exploring.</p></div>
+          </div>
+          <div className="rounded-lg border border-border bg-card p-5 shadow-action">
+            <form onSubmit={createCareerPlan} className="space-y-5">
+              <div><label className="text-sm font-bold text-foreground" htmlFor="career-interests">What interests you?</label><textarea id="career-interests" value={interests} onChange={(event) => setInterests(event.target.value)} placeholder="For example: drawing, fixing things, helping people, science, computers..." className="mt-2 min-h-24 w-full resize-y rounded-md border border-input bg-background px-3 py-3 text-sm leading-6 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring" maxLength={600} /></div>
+              <div><label className="text-sm font-bold text-foreground" htmlFor="career-goals">What do you want to learn or achieve?</label><textarea id="career-goals" value={goals} onChange={(event) => setGoals(event.target.value)} placeholder="For example: finish school, choose a course, learn a job skill..." className="mt-2 min-h-24 w-full resize-y rounded-md border border-input bg-background px-3 py-3 text-sm leading-6 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring" maxLength={600} /></div>
+              {plannerError && <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm font-semibold text-destructive" role="alert">{plannerError}</p>}
+              <Button type="submit" className="w-full" disabled={isPlanning}>{isPlanning ? "Creating your guidance…" : "Create my career guide"}<Sparkles className="size-4" /></Button>
+            </form>
+            {careerPlan && <div className="mt-6 border-t border-border pt-5" aria-live="polite"><p className="text-sm font-bold text-primary">YOUR CAREER GUIDE</p><div className="mt-3 whitespace-pre-wrap text-sm leading-7 text-foreground">{careerPlan}</div></div>}
+          </div>
         </div>
       </section>
 
