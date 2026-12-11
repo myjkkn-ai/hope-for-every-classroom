@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.support_request_submitted": {
+      "event_schema_version": 1,
+      "description": "A student submits a request for their selected assistance type.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "support_option": {
+            "enum": [
+              "career-chat",
+              "course-map",
+              "exam-fee",
+              "learning-needs",
+              "book-kit",
+              "subject-books"
+            ],
+            "type": "string"
+          },
+          "support_type": {
+            "enum": [
+              "career",
+              "finance",
+              "materials"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "support_type",
+          "support_option"
+        ],
+        "type": "object"
+      }
+    },
+    "project.support_selected": {
+      "event_schema_version": 1,
+      "description": "A student selects a type of assistance to explore.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "support_option": {
+            "enum": [
+              "career-chat",
+              "course-map",
+              "exam-fee",
+              "learning-needs",
+              "book-kit",
+              "subject-books"
+            ],
+            "type": "string"
+          },
+          "support_type": {
+            "enum": [
+              "career",
+              "finance",
+              "materials"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "support_type",
+          "support_option"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}
