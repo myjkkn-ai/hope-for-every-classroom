@@ -49,3 +49,4 @@ Common findings:
 ## Project architecture
 
 - Reusable interactive controls live in `src/components/ui/` so pages share behavior and visual variants.
+- Keep student assistance choices in `src/lib/support-options.ts` so the displayed help and its tested limits stay aligned.
