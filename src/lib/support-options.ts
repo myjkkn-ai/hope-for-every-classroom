@@ -6,6 +6,22 @@ export type SupportOption = {
   kind: "career" | "finance" | "materials";
 };
 
+export const stationeryItemIds = ["notebook-pack", "pen-pencil-set", "math-set", "subject-textbooks", "reference-book"] as const;
+
+export type StationeryItem = {
+  id: (typeof stationeryItemIds)[number];
+  title: string;
+  description: string;
+};
+
+export const stationeryItems: ReadonlyArray<StationeryItem> = [
+  { id: "notebook-pack", title: "Notebook pack", description: "Six ruled notebooks for classwork and revision." },
+  { id: "pen-pencil-set", title: "Pen & pencil set", description: "Pens, pencils, eraser, sharpener, and ruler." },
+  { id: "math-set", title: "Math set", description: "Geometry box for maths and science classes." },
+  { id: "subject-textbooks", title: "Subject textbooks", description: "Core books matched to your current level." },
+  { id: "reference-book", title: "Reference book", description: "One extra practice or revision book for a subject." },
+];
+
 export const supportOptions: ReadonlyArray<SupportOption> = [
   {
     id: "career-chat",

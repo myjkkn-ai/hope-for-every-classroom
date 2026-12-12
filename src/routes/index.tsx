@@ -5,18 +5,21 @@ import {
   BriefcaseBusiness,
   CheckCircle2,
   CircleHelp,
+  ClipboardList,
   HandHeart,
   Heart,
   IndianRupee,
   Menu,
   NotebookPen,
   Sparkles,
+  Truck,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { getCareerPlan } from "@/lib/career-planner.functions";
-import { supportOptions, type SupportOption } from "@/lib/support-options";
+import { createStationeryOrder, getStationeryOrderTracking } from "@/lib/stationery-orders.functions";
+import { stationeryItems, supportOptions, type SupportOption } from "@/lib/support-options";
 
 const supportGroups = [
   {
@@ -87,7 +90,21 @@ function Index() {
   const [careerPlan, setCareerPlan] = useState<string | null>(null);
   const [plannerError, setPlannerError] = useState<string | null>(null);
   const [isPlanning, setIsPlanning] = useState(false);
+  const [stationeryItemIds, setStationeryItemIds] = useState<string[]>([]);
+  const [studentName, setStudentName] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [schoolLevel, setSchoolLevel] = useState("High school");
+  const [orderError, setOrderError] = useState<string | null>(null);
+  const [orderTrackingCode, setOrderTrackingCode] = useState<string | null>(null);
+  const [isOrdering, setIsOrdering] = useState(false);
+  const [trackingCode, setTrackingCode] = useState("");
+  const [trackingResult, setTrackingResult] = useState<{ status: string; itemIds: string[]; createdAt: string } | null>(null);
+  const [trackingError, setTrackingError] = useState<string | null>(null);
+  const [isCheckingTracking, setIsCheckingTracking] = useState(false);
   const requestCareerPlan = useServerFn(getCareerPlan);
+  const submitStationeryOrder = useServerFn(createStationeryOrder);
+  const checkStationeryOrder = useServerFn(getStationeryOrderTracking);
   const steps = ["Choose what you need", "See your support plan", "Send your request"];
 
   const chooseSupport = (option: SupportOption) => {
@@ -127,6 +144,48 @@ function Index() {
       setPlannerError("The career guide is not available right now. Please try again soon.");
     } finally {
       setIsPlanning(false);
+    }
+  };
+
+  const toggleStationeryItem = (itemId: string) => {
+    setStationeryItemIds((currentItemIds) => currentItemIds.includes(itemId) ? currentItemIds.filter((id) => id !== itemId) : [...currentItemIds, itemId]);
+    setOrderError(null);
+  };
+
+  const createStationeryRequest = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const phoneIsValid = /^\+?[0-9][0-9\s-]{6,18}$/.test(contactPhone.trim());
+    if (studentName.trim().length < 2 || !phoneIsValid || deliveryAddress.trim().length < 10 || stationeryItemIds.length === 0) {
+      setOrderError("Please add your name, a valid phone number, a full delivery address, and at least one item.");
+      return;
+    }
+
+    setIsOrdering(true);
+    setOrderError(null);
+    try {
+      const result = await submitStationeryOrder({ data: { studentName, contactPhone, deliveryAddress, schoolLevel, itemIds: stationeryItemIds } });
+      setOrderTrackingCode(result.trackingCode);
+      setTrackingCode(result.trackingCode);
+      setTrackingResult({ status: result.status, itemIds: stationeryItemIds, createdAt: new Date().toISOString() });
+    } catch (error) {
+      setOrderError(error instanceof Error ? error.message : "Your stationery request could not be sent. Please try again.");
+    } finally {
+      setIsOrdering(false);
+    }
+  };
+
+  const checkTracking = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsCheckingTracking(true);
+    setTrackingError(null);
+    try {
+      const result = await checkStationeryOrder({ data: { trackingCode: trackingCode.trim().toUpperCase() } });
+      setTrackingResult(result);
+    } catch (error) {
+      setTrackingResult(null);
+      setTrackingError(error instanceof Error ? error.message : "We could not check this request right now. Please try again.");
+    } finally {
+      setIsCheckingTracking(false);
     }
   };
 
@@ -170,6 +229,25 @@ function Index() {
         <div className="mx-auto max-w-6xl px-5 sm:px-8"><div className="max-w-2xl"><p className="text-sm font-bold text-primary">MADE FOR YOU</p><h2 className="mt-1 text-3xl font-black">Choose the help you need today</h2><p className="mt-3 text-muted-foreground">Start with one request. You can return when another kind of support would help.</p></div>
           <div className="mt-8 grid gap-5 lg:grid-cols-3">{supportGroups.map(({ kind, title, description, icon: Icon, tone }) => <section key={kind} className="rounded-lg border border-border bg-card p-5"><span className={`grid size-11 place-items-center rounded-md ${tone}`}><Icon className="size-5" /></span><h3 className="mt-5 text-xl font-black">{title}</h3><p className="mt-2 min-h-12 text-sm leading-6 text-muted-foreground">{description}</p><div className="mt-5 grid gap-3">{supportOptions.filter((option) => option.kind === kind).map((option) => <SupportCard key={option.id} option={option} active={selectedSupport?.id === option.id} onChoose={chooseSupport} />)}</div></section>)}</div>
           <div className="mt-8 flex flex-col gap-4 rounded-lg border border-primary bg-accent p-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-bold text-primary">YOUR REQUEST</p><h3 className="mt-1 text-xl font-black">{selectedSupport ? selectedSupport.title : "Choose a support option to begin"}</h3><p className="mt-1 text-sm text-muted-foreground">{requestSent ? "Your request is ready for a support volunteer to review." : selectedSupport ? selectedSupport.detail : "Your chosen support will appear here."}</p></div><Button disabled={!selectedSupport || requestSent} onClick={sendSupportRequest}>{requestSent ? "Request sent" : "Send request"}{requestSent ? <CheckCircle2 className="size-4" /> : <ArrowRight className="size-4" />}</Button></div>
+        </div>
+      </section>
+
+      <section id="stationery-order" className="border-y border-border bg-muted py-14">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="max-w-2xl"><p className="flex items-center gap-2 text-sm font-bold text-primary"><NotebookPen className="size-4" /> STATIONERY REQUEST</p><h2 className="mt-2 text-3xl font-black">Order the books and supplies you need.</h2><p className="mt-3 text-muted-foreground">Choose the essentials for your studies, share a safe delivery address, then keep your tracking code.</p></div>
+          <div className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_.8fr] lg:items-start">
+            <div className="rounded-lg border border-border bg-card p-5 shadow-action">
+              <form onSubmit={createStationeryRequest} className="space-y-6">
+                <fieldset><legend className="text-sm font-bold text-foreground">Choose your items</legend><div className="mt-3 grid gap-3 sm:grid-cols-2">{stationeryItems.map((item) => { const selected = stationeryItemIds.includes(item.id); return <Button key={item.id} type="button" variant={selected ? "primary" : "outline"} onClick={() => toggleStationeryItem(item.id)} aria-pressed={selected} className="h-auto min-h-24 w-full items-start justify-start whitespace-normal p-4 text-left"><ClipboardList className="mt-0.5 size-4 shrink-0" /><span><span className="block font-bold">{item.title}</span><span className={`mt-1 block text-xs font-normal leading-5 ${selected ? "text-primary-foreground/85" : "text-muted-foreground"}`}>{item.description}</span></span></Button>; })}</div></fieldset>
+                <div className="grid gap-5 sm:grid-cols-2"><div><label className="text-sm font-bold text-foreground" htmlFor="student-name">Student name</label><input id="student-name" value={studentName} onChange={(event) => setStudentName(event.target.value)} className="mt-2 h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring" maxLength={100} autoComplete="name" required /></div><div><label className="text-sm font-bold text-foreground" htmlFor="contact-phone">Phone number</label><input id="contact-phone" value={contactPhone} onChange={(event) => setContactPhone(event.target.value)} className="mt-2 h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring" maxLength={20} inputMode="tel" autoComplete="tel" required /></div></div>
+                <div className="grid gap-5 sm:grid-cols-[1fr_.8fr]"><div><label className="text-sm font-bold text-foreground" htmlFor="delivery-address">Delivery address</label><textarea id="delivery-address" value={deliveryAddress} onChange={(event) => setDeliveryAddress(event.target.value)} className="mt-2 min-h-24 w-full resize-y rounded-md border border-input bg-background px-3 py-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring" maxLength={300} autoComplete="street-address" required /></div><div><label className="text-sm font-bold text-foreground" htmlFor="school-level">School level</label><select id="school-level" value={schoolLevel} onChange={(event) => setSchoolLevel(event.target.value)} className="mt-2 h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"><option>Primary school</option><option>Middle school</option><option>High school</option><option>College or vocational course</option></select></div></div>
+                {orderError && <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm font-semibold text-destructive" role="alert">{orderError}</p>}
+                <Button type="submit" className="w-full" disabled={isOrdering}>{isOrdering ? "Sending your request…" : "Send stationery request"}<Truck className="size-4" /></Button>
+              </form>
+              {orderTrackingCode && <div className="mt-6 border-t border-border pt-5" aria-live="polite"><p className="text-sm font-bold text-primary">REQUEST SENT</p><p className="mt-1 text-sm text-muted-foreground">Keep this delivery tracking code:</p><p className="mt-2 font-mono text-xl font-black text-foreground">{orderTrackingCode}</p></div>}
+            </div>
+            <aside className="rounded-lg border border-border bg-card p-5"><div className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-md bg-sky text-sky-foreground"><Truck className="size-5" /></span><div><p className="text-sm font-bold text-primary">DELIVERY TRACKING</p><h3 className="mt-1 text-xl font-black">Check your request</h3></div></div><form onSubmit={checkTracking} className="mt-5 space-y-3"><label className="text-sm font-bold text-foreground" htmlFor="tracking-code">Tracking code</label><input id="tracking-code" value={trackingCode} onChange={(event) => setTrackingCode(event.target.value.toUpperCase())} placeholder="EH-XXXXXXXXXXXX" className="h-11 w-full rounded-md border border-input bg-background px-3 font-mono text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring" maxLength={15} required /><Button type="submit" variant="outline" className="w-full" disabled={isCheckingTracking}>{isCheckingTracking ? "Checking…" : "Check delivery status"}</Button></form>{trackingError && <p className="mt-4 rounded-md bg-destructive/10 px-3 py-2 text-sm font-semibold text-destructive" role="alert">{trackingError}</p>}{trackingResult && <div className="mt-5 border-t border-border pt-5" aria-live="polite"><p className="text-sm font-bold text-primary">STATUS</p><p className="mt-1 text-lg font-black capitalize text-foreground">{trackingResult.status}</p><p className="mt-3 text-sm font-bold text-foreground">Requested items</p><ul className="mt-2 space-y-1 text-sm text-muted-foreground">{trackingResult.itemIds.map((itemId) => <li key={itemId}>• {stationeryItems.find((item) => item.id === itemId)?.title ?? itemId}</li>)}</ul></div>}</aside>
+          </div>
         </div>
       </section>
 

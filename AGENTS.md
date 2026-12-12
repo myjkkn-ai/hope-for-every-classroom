@@ -51,3 +51,4 @@ Common findings:
 - Reusable interactive controls live in `src/components/ui/` so pages share behavior and visual variants.
 - Keep student assistance choices in `src/lib/support-options.ts` so the displayed help and its tested limits stay aligned.
 - Keep AI guidance in a server function so student input and model access never reach the browser.
+- Keep stationery orders and delivery tracking in server functions so students' contact and delivery details remain private.
