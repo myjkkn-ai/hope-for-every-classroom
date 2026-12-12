@@ -18,6 +18,7 @@ import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { getCareerPlan } from "@/lib/career-planner.functions";
+import { createSupportRequest } from "@/lib/support-requests.functions";
 import { createStationeryOrder, getStationeryOrderTracking } from "@/lib/stationery-orders.functions";
 import { stationeryItems, supportOptions, type SupportOption } from "@/lib/support-options";
 
@@ -85,6 +86,8 @@ function Index() {
   const [activeStep, setActiveStep] = useState(0);
   const [selectedSupport, setSelectedSupport] = useState<SupportOption | null>(null);
   const [requestSent, setRequestSent] = useState(false);
+  const [supportRequestError, setSupportRequestError] = useState<string | null>(null);
+  const [isSendingSupportRequest, setIsSendingSupportRequest] = useState(false);
   const [interests, setInterests] = useState("");
   const [goals, setGoals] = useState("");
   const [careerPlan, setCareerPlan] = useState<string | null>(null);
@@ -103,6 +106,7 @@ function Index() {
   const [trackingError, setTrackingError] = useState<string | null>(null);
   const [isCheckingTracking, setIsCheckingTracking] = useState(false);
   const requestCareerPlan = useServerFn(getCareerPlan);
+  const submitSupportRequest = useServerFn(createSupportRequest);
   const submitStationeryOrder = useServerFn(createStationeryOrder);
   const checkStationeryOrder = useServerFn(getStationeryOrderTracking);
   const steps = ["Choose what you need", "See your support plan", "Send your request"];
@@ -110,6 +114,7 @@ function Index() {
   const chooseSupport = (option: SupportOption) => {
     setSelectedSupport(option);
     setRequestSent(false);
+    setSupportRequestError(null);
     setActiveStep(1);
     window.__lovableEvents?.track?.("project.support_selected", {
       support_type: option.kind,
@@ -117,14 +122,23 @@ function Index() {
     });
   };
 
-  const sendSupportRequest = () => {
+  const sendSupportRequest = async () => {
     if (!selectedSupport) return;
-    setRequestSent(true);
-    setActiveStep(2);
-    window.__lovableEvents?.track?.("project.support_request_submitted", {
-      support_type: selectedSupport.kind,
-      support_option: selectedSupport.id,
-    });
+    setIsSendingSupportRequest(true);
+    setSupportRequestError(null);
+    try {
+      await submitSupportRequest({ data: { supportType: selectedSupport.kind, supportOption: selectedSupport.id } });
+      setRequestSent(true);
+      setActiveStep(2);
+      window.__lovableEvents?.track?.("project.support_request_submitted", {
+        support_type: selectedSupport.kind,
+        support_option: selectedSupport.id,
+      });
+    } catch (error) {
+      setSupportRequestError(error instanceof Error ? error.message : "Your support request could not be sent. Please try again.");
+    } finally {
+      setIsSendingSupportRequest(false);
+    }
   };
 
   const createCareerPlan = async (event: FormEvent<HTMLFormElement>) => {
@@ -228,7 +242,7 @@ function Index() {
       <section id="support" className="border-y border-border bg-card py-12">
         <div className="mx-auto max-w-6xl px-5 sm:px-8"><div className="max-w-2xl"><p className="text-sm font-bold text-primary">MADE FOR YOU</p><h2 className="mt-1 text-3xl font-black">Choose the help you need today</h2><p className="mt-3 text-muted-foreground">Start with one request. You can return when another kind of support would help.</p></div>
           <div className="mt-8 grid gap-5 lg:grid-cols-3">{supportGroups.map(({ kind, title, description, icon: Icon, tone }) => <section key={kind} className="rounded-lg border border-border bg-card p-5"><span className={`grid size-11 place-items-center rounded-md ${tone}`}><Icon className="size-5" /></span><h3 className="mt-5 text-xl font-black">{title}</h3><p className="mt-2 min-h-12 text-sm leading-6 text-muted-foreground">{description}</p><div className="mt-5 grid gap-3">{supportOptions.filter((option) => option.kind === kind).map((option) => <SupportCard key={option.id} option={option} active={selectedSupport?.id === option.id} onChoose={chooseSupport} />)}</div></section>)}</div>
-          <div className="mt-8 flex flex-col gap-4 rounded-lg border border-primary bg-accent p-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-bold text-primary">YOUR REQUEST</p><h3 className="mt-1 text-xl font-black">{selectedSupport ? selectedSupport.title : "Choose a support option to begin"}</h3><p className="mt-1 text-sm text-muted-foreground">{requestSent ? "Your request is ready for a support volunteer to review." : selectedSupport ? selectedSupport.detail : "Your chosen support will appear here."}</p></div><Button disabled={!selectedSupport || requestSent} onClick={sendSupportRequest}>{requestSent ? "Request sent" : "Send request"}{requestSent ? <CheckCircle2 className="size-4" /> : <ArrowRight className="size-4" />}</Button></div>
+          <div className="mt-8 flex flex-col gap-4 rounded-lg border border-primary bg-accent p-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-bold text-primary">YOUR REQUEST</p><h3 className="mt-1 text-xl font-black">{selectedSupport ? selectedSupport.title : "Choose a support option to begin"}</h3><p className="mt-1 text-sm text-muted-foreground">{requestSent ? "Your request is ready for a support volunteer to review." : selectedSupport ? selectedSupport.detail : "Your chosen support will appear here."}</p>{supportRequestError && <p className="mt-3 text-sm font-semibold text-destructive" role="alert">{supportRequestError}</p>}</div><Button disabled={!selectedSupport || requestSent || isSendingSupportRequest} onClick={sendSupportRequest}>{isSendingSupportRequest ? "Sending request…" : requestSent ? "Request sent" : "Send request"}{requestSent ? <CheckCircle2 className="size-4" /> : <ArrowRight className="size-4" />}</Button></div>
         </div>
       </section>
 

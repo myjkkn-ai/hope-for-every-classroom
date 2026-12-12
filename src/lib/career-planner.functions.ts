@@ -24,6 +24,13 @@ export const getCareerPlan = createServerFn({ method: "POST" })
       }
 
       if (!plan.trim()) throw new Error("The career planner returned no guidance.");
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { error: saveError } = await supabaseAdmin.from("career_planner_queries").insert({
+        interests: data.interests,
+        goals: data.goals,
+        recommendation: plan,
+      });
+      if (saveError) throw new Error("The career planner could not save this guidance.");
       return { plan };
     } catch (error) {
       if (error instanceof GatewayError) {
