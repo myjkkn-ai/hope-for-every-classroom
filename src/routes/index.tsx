@@ -9,7 +9,6 @@ import {
   HandHeart,
   Heart,
   IndianRupee,
-  Menu,
   NotebookPen,
   Sparkles,
   Truck,
@@ -217,7 +216,7 @@ function Index() {
           <Link to="/funding" className="hover:text-foreground">Fund EduHope</Link>
         </nav>
         <div className="hidden sm:block"><Button variant="outline" size="sm" onClick={scrollToSupport}>Find support</Button></div>
-        <Button className="sm:hidden" variant="outline" size="icon" aria-label="Open menu"><Menu className="size-5" /></Button>
+        <Button className="sm:hidden" variant="warm" size="sm" asChild><Link to="/funding">Give</Link></Button>
       </header>
 
       <section className="mx-auto grid max-w-6xl gap-8 px-5 pb-12 pt-8 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:pt-14">
