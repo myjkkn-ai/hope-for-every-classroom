@@ -42,6 +42,40 @@ export type Database = {
         }
         Relationships: []
       }
+      donation_pledges: {
+        Row: {
+          amount_inr: number
+          created_at: string
+          donor_email: string
+          donor_name: string
+          fund: string
+          id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_inr: number
+          created_at?: string
+          donor_email: string
+          donor_name: string
+          fund: string
+          id?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_inr?: number
+          created_at?: string
+          donor_email?: string
+          donor_name?: string
+          fund?: string
+          id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       stationery_orders: {
         Row: {
           contact_phone: string

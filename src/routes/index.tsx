@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowRight,
@@ -214,6 +214,7 @@ function Index() {
           <a href="#opportunities" className="hover:text-foreground">Opportunities</a>
           <a href="#support" className="hover:text-foreground">How it works</a>
           <a href="#community" className="hover:text-foreground">Community</a>
+          <Link to="/funding" className="hover:text-foreground">Fund EduHope</Link>
         </nav>
         <div className="hidden sm:block"><Button variant="outline" size="sm" onClick={scrollToSupport}>Find support</Button></div>
         <Button className="sm:hidden" variant="outline" size="icon" aria-label="Open menu"><Menu className="size-5" /></Button>

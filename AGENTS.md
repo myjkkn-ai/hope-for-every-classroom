@@ -52,4 +52,5 @@ Common findings:
 - Keep student assistance choices in `src/lib/support-options.ts` so the displayed help and its tested limits stay aligned.
 - Keep AI guidance in a server function so student input and model access never reach the browser.
 - Keep stationery orders and delivery tracking in server functions so students' contact and delivery details remain private.
+- Keep donation pledges and payment confirmation in server functions so donor details and payment status remain private and verifiable.
 - Guard administrator dashboards in server functions with verified workspace identity and database-backed roles before reading or changing student records.
