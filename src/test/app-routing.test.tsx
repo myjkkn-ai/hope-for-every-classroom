@@ -15,18 +15,19 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 
-  it("matches the public funding page", () => {
+  it("matches the service marketplace", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
-    const matches = router.matchRoutes("/funding");
+    const matches = router.matchRoutes("/services");
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 
-  it("matches donor sign-in and community pages", () => {
+  it("matches Skillora workspace pages", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
     expect(router.matchRoutes("/auth").at(-1)?.routeId).not.toBe(rootRouteId);
-    expect(router.matchRoutes("/community").at(-1)?.routeId).not.toBe(rootRouteId);
+    expect(router.matchRoutes("/become-provider").at(-1)?.routeId).not.toBe(rootRouteId);
+    expect(router.matchRoutes("/dashboard").at(-1)?.routeId).not.toBe(rootRouteId);
   });
 });

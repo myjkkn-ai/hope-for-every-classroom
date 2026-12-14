@@ -49,10 +49,4 @@ Common findings:
 ## Project architecture
 
 - Reusable interactive controls live in `src/components/ui/` so pages share behavior and visual variants.
-- Keep student assistance choices in `src/lib/support-options.ts` so the displayed help and its tested limits stay aligned.
-- Keep AI guidance in a server function so student input and model access never reach the browser.
-- Keep stationery orders and delivery tracking in server functions so students' contact and delivery details remain private.
-- Keep donation pledges and payment confirmation in server functions so donor details and payment status remain private and verifiable.
-- Guard administrator dashboards in server functions with verified workspace identity and database-backed roles before reading or changing student records.
-- Keep user feedback submission and administrator feedback review in server functions so comments remain private and validated.
-- Keep donor community membership, profiles, and posts behind verified donor access in server functions so only recorded donors can participate.
+- Keep Skillora marketplace data, administrative tools, payment verification, and private documents behind secure server-side operations so customer and professional information never reaches unauthorised browsers.
