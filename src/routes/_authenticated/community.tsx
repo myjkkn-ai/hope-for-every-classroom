@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { HeartHandshake, LogOut, MessageCircleHeart, Send, UsersRound } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { createCommunityPost, getDonorCommunity, joinDonorCommunity } from "@/lib/donor-community.functions";
@@ -32,7 +32,8 @@ function DonorCommunity() {
   const loadCommunity = useServerFn(getDonorCommunity);
   const joinCommunity = useServerFn(joinDonorCommunity);
   const sharePost = useServerFn(createCommunityPost);
-  const community = useQuery({ queryKey: ["donor-community"], queryFn: () => loadCommunity() });
+  const [userId, setUserId] = useState<string | null>(null);
+  const community = useQuery({ queryKey: ["donor-community", userId], queryFn: () => loadCommunity(), enabled: userId !== null });
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [postBody, setPostBody] = useState("");
@@ -40,8 +41,25 @@ function DonorCommunity() {
   const [isJoining, setIsJoining] = useState(false);
   const [isPosting, setIsPosting] = useState(false);
 
+  useEffect(() => {
+    let active = true;
+    const loadUser = async () => {
+      const { data } = await supabase.auth.getUser();
+      if (active) setUserId(data.user?.id ?? null);
+    };
+    const refreshUser = () => {
+      void loadUser().catch(() => { if (active) setUserId(null); });
+    };
+    refreshUser();
+    window.addEventListener("eduhop-auth-change", refreshUser);
+    return () => {
+      active = false;
+      window.removeEventListener("eduhop-auth-change", refreshUser);
+    };
+  }, []);
+
   const refreshCommunity = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["donor-community"] });
+    await queryClient.invalidateQueries({ queryKey: ["donor-community", userId] });
   };
 
   const submitProfile = async (event: FormEvent<HTMLFormElement>) => {
@@ -81,7 +99,7 @@ function DonorCommunity() {
     await navigate({ to: "/auth", replace: true });
   };
 
-  if (community.isPending) return <main className="min-h-screen bg-background px-5 py-16 text-center text-muted-foreground">Loading the donor community…</main>;
+  if (userId === null || community.isPending) return <main className="min-h-screen bg-background px-5 py-16 text-center text-muted-foreground">Loading the donor community…</main>;
   if (community.isError || !community.data) return <main className="min-h-screen bg-background px-5 py-16 text-center"><h1 className="text-2xl font-black text-foreground">The donor community is unavailable right now.</h1><p className="mt-3 text-muted-foreground">Please refresh and try again.</p></main>;
 
   const data = community.data;

@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useCallback, useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { supabase } from "@/integrations/supabase/client";
@@ -119,15 +119,20 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const refreshAfterIdentityChange = useCallback(async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    window.dispatchEvent(new Event("eduhop-auth-change"));
+    await router.invalidate();
+  }, [queryClient, router]);
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      router.invalidate();
-      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+      void refreshAfterIdentityChange().catch((error) => console.error("Authentication refresh failed:", error));
     });
     return () => subscription.unsubscribe();
-  }, [queryClient, router]);
+  }, [refreshAfterIdentityChange]);
 
   return (
     <QueryClientProvider client={queryClient}>

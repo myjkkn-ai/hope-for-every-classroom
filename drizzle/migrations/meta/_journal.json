@@ -36,6 +36,13 @@
       "when": 1797225899960,
       "tag": "0004_create_donor_community",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797226097839,
+      "tag": "0005_enforce_current_donor_eligibility",
+      "breakpoints": true
     }
   ]
 }

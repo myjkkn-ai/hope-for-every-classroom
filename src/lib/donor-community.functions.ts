@@ -73,6 +73,7 @@ export const createCommunityPost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => communityPostInput.parse(input))
   .handler(async ({ data, context }) => {
+    if (!await hasRecordedDonation(context.userId)) throw new Error("This email does not have a recorded EduHope donation yet.");
     const { data: membership, error: membershipError } = await context.supabase.from("community_members").select("user_id").eq("user_id", context.userId).maybeSingle();
     if (membershipError || !membership) throw new Error("Join the donor community before sharing an update.");
 
