@@ -1,4 +1,4 @@
 - [ ] Connect Razorpay secure checkout once the workspace enables the Razorpay connector.
 - [x] Add the public funding page and private donation tracker.
 - [x] Add public user feedback collection and private administrator review.
-- [ ] Add a private community for recorded donors after sign-in is chosen.
+- [ ] Add a private community for recorded donors with email-link sign-in after profiles are defined.
