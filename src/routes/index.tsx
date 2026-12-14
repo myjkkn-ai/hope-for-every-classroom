@@ -9,6 +9,7 @@ import {
   HandHeart,
   Heart,
   IndianRupee,
+  MessageCircleHeart,
   NotebookPen,
   Sparkles,
   Truck,
@@ -17,6 +18,7 @@ import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { getCareerPlan } from "@/lib/career-planner.functions";
+import { createUserFeedback } from "@/lib/feedback.functions";
 import { createSupportRequest } from "@/lib/support-requests.functions";
 import { createStationeryOrder, getStationeryOrderTracking } from "@/lib/stationery-orders.functions";
 import { stationeryItems, supportOptions, type SupportOption } from "@/lib/support-options";
@@ -104,10 +106,16 @@ function Index() {
   const [trackingResult, setTrackingResult] = useState<{ status: string; itemIds: string[]; createdAt: string } | null>(null);
   const [trackingError, setTrackingError] = useState<string | null>(null);
   const [isCheckingTracking, setIsCheckingTracking] = useState(false);
+  const [feedbackRating, setFeedbackRating] = useState<number | null>(null);
+  const [feedbackComment, setFeedbackComment] = useState("");
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [feedbackSent, setFeedbackSent] = useState(false);
+  const [isSendingFeedback, setIsSendingFeedback] = useState(false);
   const requestCareerPlan = useServerFn(getCareerPlan);
   const submitSupportRequest = useServerFn(createSupportRequest);
   const submitStationeryOrder = useServerFn(createStationeryOrder);
   const checkStationeryOrder = useServerFn(getStationeryOrderTracking);
+  const submitFeedback = useServerFn(createUserFeedback);
   const steps = ["Choose what you need", "See your support plan", "Send your request"];
 
   const chooseSupport = (option: SupportOption) => {
@@ -202,6 +210,26 @@ function Index() {
     }
   };
 
+  const sendFeedback = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (feedbackRating === null) {
+      setFeedbackError("Please choose a rating before sending feedback.");
+      return;
+    }
+
+    setIsSendingFeedback(true);
+    setFeedbackError(null);
+    try {
+      await submitFeedback({ data: { rating: feedbackRating, comment: feedbackComment } });
+      setFeedbackSent(true);
+      setFeedbackComment("");
+    } catch (error) {
+      setFeedbackError(error instanceof Error ? error.message : "We could not save your feedback. Please try again.");
+    } finally {
+      setIsSendingFeedback(false);
+    }
+  };
+
   return (
     <main className="min-h-screen bg-background pb-10">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
@@ -286,6 +314,8 @@ function Index() {
       </section>
 
       <section id="how-it-works" className="mx-auto grid max-w-6xl gap-8 px-5 py-14 sm:px-8 lg:grid-cols-[.8fr_1.2fr] lg:items-center"><div><p className="text-sm font-bold text-primary">NOT ALONE</p><h2 className="mt-2 text-3xl font-black leading-tight">Education support should feel simple and human.</h2></div><div className="grid gap-4 sm:grid-cols-3"><div className="border-l-4 border-primary pl-4"><p className="text-2xl font-black">01</p><p className="mt-2 font-bold">Choose your need</p><p className="mt-1 text-sm leading-6 text-muted-foreground">Select career, financial, or book support.</p></div><div className="border-l-4 border-secondary pl-4"><p className="text-2xl font-black">02</p><p className="mt-2 font-bold">Share your request</p><p className="mt-1 text-sm leading-6 text-muted-foreground">Send one clear request for review.</p></div><div className="border-l-4 border-primary pl-4"><p className="text-2xl font-black">03</p><p className="mt-2 font-bold">Keep moving</p><p className="mt-1 text-sm leading-6 text-muted-foreground">Get help for your next learning step.</p></div></div></section>
+
+      <section id="feedback" className="border-y border-border bg-muted py-14"><div className="mx-auto grid max-w-6xl gap-8 px-5 sm:px-8 lg:grid-cols-[.8fr_1.2fr] lg:items-start"><div><p className="flex items-center gap-2 text-sm font-bold text-primary"><MessageCircleHeart className="size-4" /> YOUR VOICE</p><h2 className="mt-2 text-3xl font-black leading-tight">How did EduHope work for you?</h2><p className="mt-4 max-w-md leading-7 text-muted-foreground">Your feedback helps us make support clearer, kinder, and more useful for every learner.</p></div><div className="rounded-lg border border-border bg-card p-5 shadow-action"><form onSubmit={sendFeedback} className="space-y-5"><fieldset><legend className="text-sm font-bold text-foreground">Your rating</legend><div className="mt-3 grid grid-cols-5 gap-2">{[1, 2, 3, 4, 5].map((rating) => <Button key={rating} type="button" variant={feedbackRating === rating ? "primary" : "outline"} onClick={() => { setFeedbackRating(rating); setFeedbackError(null); }} aria-pressed={feedbackRating === rating} aria-label={`${rating} out of 5`} className="h-11 px-2">{rating}</Button>)}</div></fieldset><div><label className="text-sm font-bold text-foreground" htmlFor="feedback-comment">Tell us more <span className="font-normal text-muted-foreground">(optional)</span></label><textarea id="feedback-comment" value={feedbackComment} onChange={(event) => setFeedbackComment(event.target.value)} placeholder="What helped? What could be better?" className="mt-2 min-h-28 w-full resize-y rounded-md border border-input bg-background px-3 py-3 text-sm leading-6 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring" maxLength={1000} /></div>{feedbackError && <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm font-semibold text-destructive" role="alert">{feedbackError}</p>}<Button type="submit" className="w-full" disabled={isSendingFeedback || feedbackSent}>{isSendingFeedback ? "Sending feedback…" : feedbackSent ? "Feedback sent" : "Send feedback"}<MessageCircleHeart className="size-4" /></Button></form>{feedbackSent && <p className="mt-5 border-t border-border pt-5 text-sm font-semibold text-primary" role="status">Thank you for helping EduHope improve.</p>}</div></div></section>
 
       <section id="community" className="mx-auto max-w-6xl px-5 sm:px-8"><div className="flex flex-col gap-5 rounded-lg bg-primary p-7 text-primary-foreground sm:flex-row sm:items-center sm:justify-between"><div><p className="flex items-center gap-2 text-sm font-bold"><Heart className="size-4 fill-current" /> ONE STEP AT A TIME</p><h2 className="mt-2 text-2xl font-black">Every book, idea, and small help can keep a student learning.</h2></div><Button variant="warm" onClick={scrollToSupport}>Find your support <ArrowRight className="size-4" /></Button></div></section>
     </main>

@@ -54,3 +54,4 @@ Common findings:
 - Keep stationery orders and delivery tracking in server functions so students' contact and delivery details remain private.
 - Keep donation pledges and payment confirmation in server functions so donor details and payment status remain private and verifiable.
 - Guard administrator dashboards in server functions with verified workspace identity and database-backed roles before reading or changing student records.
+- Keep user feedback submission and administrator feedback review in server functions so comments remain private and validated.

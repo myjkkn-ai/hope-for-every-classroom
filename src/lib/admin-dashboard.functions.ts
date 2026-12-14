@@ -13,14 +13,15 @@ const updateStatusInput = z.discriminatedUnion("requestType", [
 export const getAdminDashboard = createServerFn({ method: "GET" }).handler(async () => {
   await requireEduHopeAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const [supportResponse, careerResponse, stationeryResponse, donationResponse] = await Promise.all([
+  const [supportResponse, careerResponse, stationeryResponse, donationResponse, feedbackResponse] = await Promise.all([
     supabaseAdmin.from("support_requests").select("id, support_type, support_option, status, created_at, updated_at").order("created_at", { ascending: false }).limit(100),
     supabaseAdmin.from("career_planner_queries").select("id, interests, goals, recommendation, status, created_at").order("created_at", { ascending: false }).limit(100),
     supabaseAdmin.from("stationery_orders").select("id, tracking_code, student_name, contact_phone, delivery_address, school_level, requested_items, status, created_at, updated_at").order("created_at", { ascending: false }).limit(100),
     supabaseAdmin.from("donation_pledges").select("id, donor_name, donor_email, amount_inr, fund, status, created_at, updated_at").order("created_at", { ascending: false }).limit(100),
+    supabaseAdmin.from("user_feedback").select("id, rating, comment, created_at").order("created_at", { ascending: false }).limit(100),
   ]);
-  if (supportResponse.error || careerResponse.error || stationeryResponse.error || donationResponse.error) {
-    console.error("Dashboard records could not be loaded:", supportResponse.error?.message ?? careerResponse.error?.message ?? stationeryResponse.error?.message ?? donationResponse.error?.message);
+  if (supportResponse.error || careerResponse.error || stationeryResponse.error || donationResponse.error || feedbackResponse.error) {
+    console.error("Dashboard records could not be loaded:", supportResponse.error?.message ?? careerResponse.error?.message ?? stationeryResponse.error?.message ?? donationResponse.error?.message ?? feedbackResponse.error?.message);
     throw new Error("The dashboard could not load requests right now.");
   }
   return {
@@ -28,6 +29,7 @@ export const getAdminDashboard = createServerFn({ method: "GET" }).handler(async
     careerQueries: careerResponse.data,
     stationeryOrders: stationeryResponse.data,
     donationPledges: donationResponse.data,
+    userFeedback: feedbackResponse.data,
   };
 });
 
