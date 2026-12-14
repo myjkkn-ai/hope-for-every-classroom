@@ -1,4 +1,5 @@
-- [ ] Connect Razorpay secure checkout once the workspace enables the Razorpay connector.
-- [x] Add the public funding page and private donation tracker.
-- [x] Add public user feedback collection and private administrator review.
-- [x] Add a private community for recorded donors with email-link sign-in and visible profiles.
+- [ ] Rebuild the public app as Skillora with the approved brand, service marketplace UI, and installable web-app support.
+- [ ] Create Skillora’s secure account and marketplace data foundation.
+- [ ] Add professional onboarding, verification, service discovery, bookings, and messages.
+- [ ] Connect an approved payment provider for payments, refunds, commissions, and payouts.
+- [ ] Complete administrator safety tools and end-to-end security checks.
