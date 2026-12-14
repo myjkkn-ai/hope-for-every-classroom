@@ -50,3 +50,4 @@ Common findings:
 
 - Reusable interactive controls live in `src/components/ui/` so pages share behavior and visual variants.
 - Keep Skillora marketplace data, administrative tools, payment verification, and private documents behind secure server-side operations so customer and professional information never reaches unauthorised browsers.
+- Keep Skillora marketplace records in dedicated `skillora_*` tables so retired EduHope data stays isolated while the new service marketplace grows.
