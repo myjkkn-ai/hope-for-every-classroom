@@ -61,7 +61,7 @@ function FundingPage() {
           <span className="grid size-10 place-items-center rounded-md bg-primary text-primary-foreground"><HeartHandshake className="size-5" /></span>
           <span className="text-xl font-black tracking-wide">EduHope</span>
         </Link>
-        <Button asChild variant="outline" size="sm"><Link to="/">Student support</Link></Button>
+        <div className="flex items-center gap-2"><Button asChild variant="outline" size="sm"><Link to="/community">Donor community</Link></Button><Button asChild variant="quiet" size="sm"><Link to="/">Student support</Link></Button></div>
       </header>
 
       <section className="border-y border-border bg-card">

@@ -22,4 +22,11 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches donor sign-in and community pages", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/auth").at(-1)?.routeId).not.toBe(rootRouteId);
+    expect(router.matchRoutes("/community").at(-1)?.routeId).not.toBe(rootRouteId);
+  });
 });

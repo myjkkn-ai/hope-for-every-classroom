@@ -55,3 +55,4 @@ Common findings:
 - Keep donation pledges and payment confirmation in server functions so donor details and payment status remain private and verifiable.
 - Guard administrator dashboards in server functions with verified workspace identity and database-backed roles before reading or changing student records.
 - Keep user feedback submission and administrator feedback review in server functions so comments remain private and validated.
+- Keep donor community membership, profiles, and posts behind verified donor access in server functions so only recorded donors can participate.
