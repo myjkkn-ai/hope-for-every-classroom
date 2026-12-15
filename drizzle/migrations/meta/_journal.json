@@ -64,6 +64,13 @@
       "when": 1797275292744,
       "tag": "0008_harden_skillora_security",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797300299903,
+      "tag": "0009_grant_first_skillora_admin",
+      "breakpoints": true
     }
   ]
 }

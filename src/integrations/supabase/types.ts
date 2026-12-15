@@ -201,6 +201,22 @@ export type Database = {
           },
         ]
       }
+      skillora_admin_allowlist: {
+        Row: {
+          created_at: string
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+        }
+        Relationships: []
+      }
       skillora_audit_logs: {
         Row: {
           action: string
