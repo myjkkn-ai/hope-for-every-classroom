@@ -92,6 +92,13 @@
       "when": 1797399051060,
       "tag": "0012_merge_booking_update_access_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797442001516,
+      "tag": "0013_restrict_skillora_review_reads",
+      "breakpoints": true
     }
   ]
 }
