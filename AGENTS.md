@@ -53,3 +53,4 @@ Common findings:
 - Keep Skillora marketplace records in dedicated `skillora_*` tables so retired EduHope data stays isolated while the new service marketplace grows.
 - Grant Skillora administrator roles only through the private `skillora_admin_allowlist` during account creation, so no administrator identity is exposed or hardcoded in browser code.
 - Keep Skillora’s browseable profession taxonomy in one shared catalog so public discovery surfaces use the same names before provider listings are available.
+- Enforce that a Skillora review belongs to the reviewer’s own completed booking in the database, so direct requests cannot create unverified feedback.

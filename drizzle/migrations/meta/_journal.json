@@ -71,6 +71,27 @@
       "when": 1797300299903,
       "tag": "0009_grant_first_skillora_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797398851906,
+      "tag": "0010_enforce_completed_booking_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797399024620,
+      "tag": "0011_protect_booking_completion_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797399051060,
+      "tag": "0012_merge_booking_update_access_rules",
+      "breakpoints": true
     }
   ]
 }
