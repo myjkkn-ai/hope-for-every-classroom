@@ -30,5 +30,6 @@ describe("App routing", () => {
     expect(router.matchRoutes("/become-provider").at(-1)?.routeId).not.toBe(rootRouteId);
     expect(router.matchRoutes("/dashboard").at(-1)?.routeId).not.toBe(rootRouteId);
     expect(router.matchRoutes("/reviews").at(-1)?.routeId).not.toBe(rootRouteId);
+    expect(router.matchRoutes("/feedback").at(-1)?.routeId).not.toBe(rootRouteId);
   });
 });
