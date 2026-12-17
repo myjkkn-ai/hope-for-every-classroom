@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, MapPin, Search, ShieldCheck, Sparkles } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -37,6 +37,12 @@ function ServicesPage() {
   const [query, setQuery] = useState(q);
   const [searchLocation, setSearchLocation] = useState(location);
   const searchServices = useServerFn(searchSkilloraServices);
+
+  useEffect(() => {
+    setQuery(q);
+    setSearchLocation(location);
+  }, [location, q]);
+
   const servicesQuery = useQuery({
     queryKey: ["skillora-service-search", q, location],
     queryFn: () =>

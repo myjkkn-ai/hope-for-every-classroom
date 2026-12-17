@@ -134,6 +134,13 @@
       "when": 1797482358749,
       "tag": "0018_allow_feedback_photo_owner_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797483842586,
+      "tag": "0019_protect_provider_approval_status",
+      "breakpoints": true
     }
   ]
 }
