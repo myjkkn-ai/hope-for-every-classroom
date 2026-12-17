@@ -9,6 +9,7 @@ const navigation = [
   { to: "/services", label: "Find services" },
   { to: "/reviews", label: "Customer reviews" },
   { to: "/feedback", label: "App feedback" },
+  { to: "/bookings", label: "My bookings" },
   { to: "/become-provider", label: "For professionals" },
   { to: "/dashboard", label: "My workspace" },
 ] as const;

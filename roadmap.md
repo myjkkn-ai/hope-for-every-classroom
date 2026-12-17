@@ -1,5 +1,6 @@
 - [x] Rebuild the public app as Skillora with the approved brand, service marketplace UI, and installable web-app support.
 - [x] Create Skillora’s secure account and marketplace data foundation with Google sign-in and private document storage.
-- [ ] Add professional onboarding, verification, service discovery, bookings, and messages.
+- [ ] Complete professional verification, messaging, and availability tools.
+- [x] Add professional service listings and a protected customer booking flow.
 - [ ] Connect an approved payment provider for payments, refunds, commissions, and payouts.
 - [ ] Complete administrator safety tools and end-to-end security checks.

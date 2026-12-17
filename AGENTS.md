@@ -54,3 +54,4 @@ Common findings:
 - Grant Skillora administrator roles only through the private `skillora_admin_allowlist` during account creation, so no administrator identity is exposed or hardcoded in browser code.
 - Keep Skillora’s browseable profession taxonomy in one shared catalog so public discovery surfaces use the same names before provider listings are available.
 - Enforce that a Skillora review belongs to the reviewer’s own completed booking in the database, so direct requests cannot create unverified feedback.
+- Keep Skillora booking prices, participants, and state changes enforced in the database so only the customer and assigned professional can progress a booking.

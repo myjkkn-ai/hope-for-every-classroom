@@ -72,7 +72,7 @@ export const searchSkilloraServices = createServerFn({ method: "GET" })
     return services
       .map((service) => {
         const provider = providerById.get(service.provider_profile_id);
-        if (!provider) return null;
+        if (!provider || provider.verification_status !== "approved") return null;
         const summary: SkilloraServiceSummary = {
           id: service.id,
           title: service.title,
@@ -171,7 +171,15 @@ export const getMyServices = createServerFn({ method: "GET" })
       throw new Error("Your services could not be loaded right now.");
     }
 
-    return data;
+    return data.map((service) => ({
+      id: service.id,
+      title: service.title,
+      description: service.description,
+      pricingModel: service.pricing_model,
+      priceAmount: service.price_amount,
+      currency: service.currency,
+      status: service.status,
+    }));
   });
 
 export const createSkilloraService = createServerFn({ method: "POST" })

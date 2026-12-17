@@ -33,16 +33,26 @@ export const createSkilloraBooking = createServerFn({ method: "POST" })
       throw new Error("This service is not available for booking right now.");
     }
 
+    const { data: provider, error: providerError } = await supabaseAdmin
+      .from("skillora_provider_profiles")
+      .select("verification_status")
+      .eq("id", service.provider_profile_id)
+      .maybeSingle();
+
+    if (providerError || provider?.verification_status !== "approved") {
+      throw new Error("This professional is not available for booking right now.");
+    }
+
     const scheduledFor = new Date(data.scheduledFor);
     if (Number.isNaN(scheduledFor.getTime()) || scheduledFor.getTime() <= Date.now()) {
       throw new Error("Choose a date and time in the future.");
     }
 
-    const quotedAmount = computeQuotedAmount({
-      pricingModel: service.pricing_model,
-      priceAmount: service.price_amount,
-      durationHours: data.durationHours,
-    });
+    const quotedAmount = computeQuotedAmount(
+      data.durationHours === undefined
+        ? { pricingModel: service.pricing_model, priceAmount: service.price_amount }
+        : { pricingModel: service.pricing_model, priceAmount: service.price_amount, durationHours: data.durationHours },
+    );
     const durationMinutes = service.pricing_model === "hourly" ? (data.durationHours ?? 1) * 60 : 60;
 
     const { data: booking, error: bookingError } = await context.supabase
@@ -81,7 +91,7 @@ export const createSkilloraBooking = createServerFn({ method: "POST" })
       throw new Error("Your booking was created, but the payment record could not be saved. Please contact support.");
     }
 
-    return { bookingId: booking.id as string };
+    return { bookingId: booking.id };
   });
 
 export type MyBooking = {
