@@ -99,7 +99,7 @@ function HomePage() {
     event.preventDefault();
     void navigate({
       to: "/services",
-      search: { q: [service, location].filter(Boolean).join(" near ") },
+      search: { q: service.trim(), location: location.trim() },
     });
   };
 

@@ -29,17 +29,27 @@ export type SkilloraServiceSummary = {
   providerProfileId: string;
   providerName: string;
   providerHeadline: string;
+  providerServiceArea: string | null;
   verificationStatus: SkilloraVerificationStatus;
 };
 
 export const searchSkilloraServices = createServerFn({ method: "GET" })
-  .inputValidator((input) => z.object({ query: z.string().trim().max(120).optional() }).parse(input ?? {}))
+  .inputValidator((input) =>
+    z
+      .object({
+        query: z.string().trim().max(120).optional(),
+        location: z.string().trim().max(120).optional(),
+      })
+      .parse(input ?? {}),
+  )
   .handler(async ({ data }): Promise<SkilloraServiceSummary[]> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     let request = supabaseAdmin
       .from("skillora_services")
-      .select("id, title, description, pricing_model, price_amount, currency, provider_profile_id, skillora_provider_profiles!inner(id, business_name, headline, verification_status)")
+      .select(
+        "id, title, description, pricing_model, price_amount, currency, provider_profile_id, skillora_provider_profiles!inner(id, business_name, headline, service_area, verification_status)",
+      )
       .eq("status", "published")
       .eq("skillora_provider_profiles.verification_status", "approved")
       .order("created_at", { ascending: false })
@@ -48,6 +58,11 @@ export const searchSkilloraServices = createServerFn({ method: "GET" })
     if (data.query) {
       const term = data.query.replace(/[%_]/g, "");
       request = request.or(`title.ilike.%${term}%,description.ilike.%${term}%`);
+    }
+
+    if (data.location) {
+      const location = data.location.replace(/[%_]/g, "");
+      request = request.ilike("skillora_provider_profiles.service_area", `%${location}%`);
     }
 
     const { data: services, error } = await request;
@@ -71,6 +86,7 @@ export const searchSkilloraServices = createServerFn({ method: "GET" })
           providerProfileId: service.provider_profile_id,
           providerName: provider.business_name,
           providerHeadline: provider.headline,
+          providerServiceArea: provider.service_area,
           verificationStatus: provider.verification_status,
         };
         return summary;
@@ -85,7 +101,9 @@ export const getSkilloraServiceForBooking = createServerFn({ method: "GET" })
 
     const { data: service, error } = await supabaseAdmin
       .from("skillora_services")
-      .select("id, title, description, pricing_model, price_amount, currency, provider_profile_id, status")
+      .select(
+        "id, title, description, pricing_model, price_amount, currency, provider_profile_id, status",
+      )
       .eq("id", data.serviceId)
       .maybeSingle();
 
@@ -98,7 +116,7 @@ export const getSkilloraServiceForBooking = createServerFn({ method: "GET" })
 
     const { data: provider, error: providerError } = await supabaseAdmin
       .from("skillora_provider_profiles")
-      .select("id, business_name, headline, verification_status")
+      .select("id, business_name, headline, service_area, verification_status")
       .eq("id", service.provider_profile_id)
       .maybeSingle();
 
@@ -117,7 +135,68 @@ export const getSkilloraServiceForBooking = createServerFn({ method: "GET" })
       providerProfileId: service.provider_profile_id,
       providerName: provider.business_name,
       providerHeadline: provider.headline,
+      providerServiceArea: provider.service_area,
       verificationStatus: provider.verification_status,
+    };
+  });
+
+export type SkilloraProviderProfile = {
+  id: string;
+  businessName: string;
+  headline: string;
+  bio: string | null;
+  serviceArea: string | null;
+  services: Array<{
+    id: string;
+    title: string;
+    description: string;
+    pricingModel: string;
+    priceAmount: number | null;
+  }>;
+};
+
+export const getSkilloraProviderProfile = createServerFn({ method: "GET" })
+  .inputValidator((input) => z.object({ providerId: z.string().uuid() }).parse(input))
+  .handler(async ({ data }): Promise<SkilloraProviderProfile | null> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: provider, error: providerError } = await supabaseAdmin
+      .from("skillora_provider_profiles")
+      .select("id, business_name, headline, bio, service_area, verification_status")
+      .eq("id", data.providerId)
+      .maybeSingle();
+
+    if (providerError) {
+      console.error("Professional profile could not be loaded:", providerError.message);
+      throw new Error("This professional could not be loaded right now.");
+    }
+    if (!provider || provider.verification_status !== "approved") return null;
+
+    const { data: services, error: servicesError } = await supabaseAdmin
+      .from("skillora_services")
+      .select("id, title, description, pricing_model, price_amount")
+      .eq("provider_profile_id", provider.id)
+      .eq("status", "published")
+      .order("created_at", { ascending: false });
+
+    if (servicesError) {
+      console.error("Professional services could not be loaded:", servicesError.message);
+      throw new Error("This professional could not be loaded right now.");
+    }
+    if (services.length === 0) return null;
+
+    return {
+      id: provider.id,
+      businessName: provider.business_name,
+      headline: provider.headline,
+      bio: provider.bio,
+      serviceArea: provider.service_area,
+      services: services.map((service) => ({
+        id: service.id,
+        title: service.title,
+        description: service.description,
+        pricingModel: service.pricing_model,
+        priceAmount: service.price_amount,
+      })),
     };
   });
 
@@ -203,9 +282,16 @@ export const createSkilloraService = createServerFn({ method: "POST" })
 
 export const toggleSkilloraServiceStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ serviceId: z.string().uuid(), status: z.enum(["published", "paused"]) }).parse(input))
+  .inputValidator((input) =>
+    z
+      .object({ serviceId: z.string().uuid(), status: z.enum(["published", "paused"]) })
+      .parse(input),
+  )
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("skillora_services").update({ status: data.status }).eq("id", data.serviceId);
+    const { error } = await context.supabase
+      .from("skillora_services")
+      .update({ status: data.status })
+      .eq("id", data.serviceId);
 
     if (error) {
       console.error("Service status could not be updated:", error.message);

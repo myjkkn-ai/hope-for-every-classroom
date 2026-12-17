@@ -34,6 +34,11 @@ describe("App routing", () => {
     expect(router.matchRoutes("/bookings").at(-1)?.routeId).not.toBe(rootRouteId);
     expect(router.matchRoutes("/provider-services").at(-1)?.routeId).not.toBe(rootRouteId);
     expect(router.matchRoutes("/provider-bookings").at(-1)?.routeId).not.toBe(rootRouteId);
-    expect(router.matchRoutes("/book/00000000-0000-0000-0000-000000000000").at(-1)?.routeId).not.toBe(rootRouteId);
+    expect(
+      router.matchRoutes("/book/00000000-0000-0000-0000-000000000000").at(-1)?.routeId,
+    ).not.toBe(rootRouteId);
+    expect(
+      router.matchRoutes("/professional/00000000-0000-0000-0000-000000000000").at(-1)?.routeId,
+    ).not.toBe(rootRouteId);
   });
 });

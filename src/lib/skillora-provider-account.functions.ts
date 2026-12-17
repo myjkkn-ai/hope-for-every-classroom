@@ -7,8 +7,18 @@ import type { SkilloraVerificationStatus } from "@/lib/skillora-provider-status"
 export const providerAccountInput = z.object({
   businessName: z.string().trim().min(2).max(120),
   headline: z.string().trim().min(2).max(140),
-  bio: z.string().trim().max(2000).optional().transform((bio) => bio || null),
-  serviceArea: z.string().trim().max(160).optional().transform((serviceArea) => serviceArea || null),
+  bio: z
+    .string()
+    .trim()
+    .max(2000)
+    .optional()
+    .transform((bio) => bio || null),
+  serviceArea: z
+    .string()
+    .trim()
+    .max(160)
+    .optional()
+    .transform((serviceArea) => serviceArea || null),
 });
 
 export type ProviderAccount = {
@@ -56,24 +66,32 @@ export const createProviderAccount = createServerFn({ method: "POST" })
       headline: data.headline,
       bio: data.bio,
       service_area: data.serviceArea,
+      verification_status: "pending",
     });
 
     const alreadyHasAccount = profileError?.code === "23505";
 
     if (profileError && !alreadyHasAccount) {
       console.error("Professional account could not be created:", profileError.message);
-      throw new Error("Your professional account could not be created right now. Please try again.");
+      throw new Error(
+        "Your professional account could not be created right now. Please try again.",
+      );
     }
 
     // Grant the professional role even when the profile already existed, so a
     // previous partial failure (profile created, role grant failed) can heal.
     const { error: roleError } = await supabaseAdmin
       .from("skillora_user_roles")
-      .upsert({ user_id: context.userId, role: "provider" }, { onConflict: "user_id,role", ignoreDuplicates: true });
+      .upsert(
+        { user_id: context.userId, role: "provider" },
+        { onConflict: "user_id,role", ignoreDuplicates: true },
+      );
 
     if (roleError) {
       console.error("Professional role could not be granted:", roleError.message);
-      throw new Error("Your professional account was created, but professional access could not be enabled. Please try again.");
+      throw new Error(
+        "Your professional account was created, but professional access could not be enabled. Please try again.",
+      );
     }
 
     if (alreadyHasAccount) {

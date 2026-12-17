@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { MessageSquareText, ShieldCheck, Star } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -8,6 +8,10 @@ import { SkilloraHeader } from "@/components/skillora-header";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminFeedback } from "@/lib/feedback.functions";
+import {
+  getProviderVerificationQueue,
+  updateProviderVerification,
+} from "@/lib/skillora-provider-verification.functions";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -31,12 +35,27 @@ export const Route = createFileRoute("/admin")({
 
 function AdminPage() {
   const [hasSession, setHasSession] = useState<boolean | null>(null);
+  const queryClient = useQueryClient();
   const loadFeedback = useServerFn(getAdminFeedback);
+  const loadProviderQueue = useServerFn(getProviderVerificationQueue);
+  const changeProviderVerification = useServerFn(updateProviderVerification);
   const feedback = useQuery({
     queryKey: ["skillora-admin-feedback"],
     queryFn: () => loadFeedback(),
     enabled: hasSession === true,
     retry: false,
+  });
+  const providerQueue = useQuery({
+    queryKey: ["skillora-provider-verification-queue"],
+    queryFn: () => loadProviderQueue(),
+    enabled: hasSession === true,
+    retry: false,
+  });
+  const providerVerification = useMutation({
+    mutationFn: changeProviderVerification,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["skillora-provider-verification-queue"] });
+    },
   });
 
   useEffect(() => {
@@ -76,6 +95,81 @@ function AdminPage() {
               <Link to="/auth">Sign in</Link>
             </Button>
           </div>
+        ) : null}
+        {providerQueue.isLoading ? (
+          <p className="mb-6 text-sm text-muted-foreground">Loading professional applications…</p>
+        ) : null}
+        {providerQueue.isError ? (
+          <div className="mb-6 max-w-xl border border-destructive/20 bg-destructive/10 p-5">
+            <h2 className="font-bold text-destructive">Professional approvals are private</h2>
+            <p className="mt-2 text-sm leading-6 text-destructive">{providerQueue.error.message}</p>
+          </div>
+        ) : null}
+        {providerQueue.data ? (
+          <section className="mb-10 border border-border bg-card p-6">
+            <p className="text-sm font-semibold text-primary">PROFESSIONAL APPROVALS</p>
+            <h2 className="mt-2 text-2xl font-bold text-foreground">
+              Workers waiting to be visible in search
+            </h2>
+            <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">
+              Approve a registered professional after reviewing their profile. Approved
+              professionals with a published service are shown to customers.
+            </p>
+            {providerQueue.data.length > 0 ? (
+              <div className="mt-6 space-y-3">
+                {providerQueue.data.map((provider) => (
+                  <article
+                    key={provider.id}
+                    className="grid gap-4 border border-border bg-background p-5 sm:grid-cols-[minmax(0,1fr)_auto]"
+                  >
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-foreground">{provider.businessName}</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">{provider.headline}</p>
+                      {provider.serviceArea ? (
+                        <p className="mt-2 text-sm text-muted-foreground">
+                          Service area: {provider.serviceArea}
+                        </p>
+                      ) : null}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={providerVerification.isPending}
+                        onClick={() =>
+                          providerVerification.mutate({
+                            data: { providerId: provider.id, status: "approved" },
+                          })
+                        }
+                      >
+                        Approve
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={providerVerification.isPending}
+                        onClick={() =>
+                          providerVerification.mutate({
+                            data: { providerId: provider.id, status: "rejected" },
+                          })
+                        }
+                      >
+                        Reject
+                      </Button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-5 text-sm text-muted-foreground">
+                No professional profiles are waiting for approval.
+              </p>
+            )}
+            {providerVerification.error ? (
+              <p className="mt-4 text-sm text-destructive">{providerVerification.error.message}</p>
+            ) : null}
+          </section>
         ) : null}
         {feedback.isLoading ? (
           <p className="text-sm text-muted-foreground">Loading submitted feedback…</p>
