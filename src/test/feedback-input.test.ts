@@ -14,4 +14,11 @@ describe("feedback input", () => {
     expect(feedbackInput.safeParse({ rating: 4, comment: "a".repeat(1000) }).success).toBe(true);
     expect(feedbackInput.safeParse({ rating: 4, comment: "a".repeat(1001) }).success).toBe(false);
   });
+
+  it("accepts an optional uploaded feedback photo path", () => {
+    expect(feedbackInput.safeParse({ rating: 4, photoPath: "user-id/photo.jpg" }).success).toBe(
+      true,
+    );
+    expect(feedbackInput.safeParse({ rating: 4, photoPath: "a".repeat(301) }).success).toBe(false);
+  });
 });

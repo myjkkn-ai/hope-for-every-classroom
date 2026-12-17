@@ -1101,20 +1101,26 @@ export type Database = {
           comment: string | null
           created_at: string
           id: string
+          photo_path: string | null
           rating: number
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
           id?: string
+          photo_path?: string | null
           rating: number
+          user_id?: string | null
         }
         Update: {
           comment?: string | null
           created_at?: string
           id?: string
+          photo_path?: string | null
           rating?: number
+          user_id?: string | null
         }
         Relationships: []
       }
