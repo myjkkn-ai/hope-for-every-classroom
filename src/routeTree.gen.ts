@@ -13,10 +13,14 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BecomeProviderRouteImport } from './routes/become-provider'
+import { Route as BookingsRouteImport } from './routes/bookings'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as FeedbackRouteImport } from './routes/feedback'
+import { Route as ProviderBookingsRouteImport } from './routes/provider-bookings'
+import { Route as ProviderServicesRouteImport } from './routes/provider-services'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as BookServiceIdRouteImport } from './routes/book.$serviceId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -38,6 +42,11 @@ const BecomeProviderRoute = BecomeProviderRouteImport.update({
   path: '/become-provider',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BookingsRoute = BookingsRouteImport.update({
+  id: '/bookings',
+  path: '/bookings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -46,6 +55,16 @@ const DashboardRoute = DashboardRouteImport.update({
 const FeedbackRoute = FeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProviderBookingsRoute = ProviderBookingsRouteImport.update({
+  id: '/provider-bookings',
+  path: '/provider-bookings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProviderServicesRoute = ProviderServicesRouteImport.update({
+  id: '/provider-services',
+  path: '/provider-services',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReviewsRoute = ReviewsRouteImport.update({
@@ -58,26 +77,39 @@ const ServicesRoute = ServicesRouteImport.update({
   path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BookServiceIdRoute = BookServiceIdRouteImport.update({
+  id: '/book/$serviceId',
+  path: '/book/$serviceId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/become-provider': typeof BecomeProviderRoute
+  '/bookings': typeof BookingsRoute
   '/dashboard': typeof DashboardRoute
   '/feedback': typeof FeedbackRoute
+  '/provider-bookings': typeof ProviderBookingsRoute
+  '/provider-services': typeof ProviderServicesRoute
   '/reviews': typeof ReviewsRoute
   '/services': typeof ServicesRoute
+  '/book/$serviceId': typeof BookServiceIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/become-provider': typeof BecomeProviderRoute
+  '/bookings': typeof BookingsRoute
   '/dashboard': typeof DashboardRoute
   '/feedback': typeof FeedbackRoute
+  '/provider-bookings': typeof ProviderBookingsRoute
+  '/provider-services': typeof ProviderServicesRoute
   '/reviews': typeof ReviewsRoute
   '/services': typeof ServicesRoute
+  '/book/$serviceId': typeof BookServiceIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -85,10 +117,14 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/become-provider': typeof BecomeProviderRoute
+  '/bookings': typeof BookingsRoute
   '/dashboard': typeof DashboardRoute
   '/feedback': typeof FeedbackRoute
+  '/provider-bookings': typeof ProviderBookingsRoute
+  '/provider-services': typeof ProviderServicesRoute
   '/reviews': typeof ReviewsRoute
   '/services': typeof ServicesRoute
+  '/book/$serviceId': typeof BookServiceIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -97,30 +133,42 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/become-provider'
+    | '/bookings'
     | '/dashboard'
     | '/feedback'
+    | '/provider-bookings'
+    | '/provider-services'
     | '/reviews'
     | '/services'
+    | '/book/$serviceId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
     | '/auth'
     | '/become-provider'
+    | '/bookings'
     | '/dashboard'
     | '/feedback'
+    | '/provider-bookings'
+    | '/provider-services'
     | '/reviews'
     | '/services'
+    | '/book/$serviceId'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/auth'
     | '/become-provider'
+    | '/bookings'
     | '/dashboard'
     | '/feedback'
+    | '/provider-bookings'
+    | '/provider-services'
     | '/reviews'
     | '/services'
+    | '/book/$serviceId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -128,10 +176,14 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   BecomeProviderRoute: typeof BecomeProviderRoute
+  BookingsRoute: typeof BookingsRoute
   DashboardRoute: typeof DashboardRoute
   FeedbackRoute: typeof FeedbackRoute
+  ProviderBookingsRoute: typeof ProviderBookingsRoute
+  ProviderServicesRoute: typeof ProviderServicesRoute
   ReviewsRoute: typeof ReviewsRoute
   ServicesRoute: typeof ServicesRoute
+  BookServiceIdRoute: typeof BookServiceIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -164,6 +216,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BecomeProviderRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bookings': {
+      id: '/bookings'
+      path: '/bookings'
+      fullPath: '/bookings'
+      preLoaderRoute: typeof BookingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
@@ -176,6 +235,20 @@ declare module '@tanstack/react-router' {
       path: '/feedback'
       fullPath: '/feedback'
       preLoaderRoute: typeof FeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/provider-bookings': {
+      id: '/provider-bookings'
+      path: '/provider-bookings'
+      fullPath: '/provider-bookings'
+      preLoaderRoute: typeof ProviderBookingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/provider-services': {
+      id: '/provider-services'
+      path: '/provider-services'
+      fullPath: '/provider-services'
+      preLoaderRoute: typeof ProviderServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reviews': {
@@ -192,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/book/$serviceId': {
+      id: '/book/$serviceId'
+      path: '/book/$serviceId'
+      fullPath: '/book/$serviceId'
+      preLoaderRoute: typeof BookServiceIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -200,10 +280,14 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   BecomeProviderRoute: BecomeProviderRoute,
+  BookingsRoute: BookingsRoute,
   DashboardRoute: DashboardRoute,
   FeedbackRoute: FeedbackRoute,
+  ProviderBookingsRoute: ProviderBookingsRoute,
+  ProviderServicesRoute: ProviderServicesRoute,
   ReviewsRoute: ReviewsRoute,
   ServicesRoute: ServicesRoute,
+  BookServiceIdRoute: BookServiceIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
