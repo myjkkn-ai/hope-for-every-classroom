@@ -110,11 +110,11 @@ function ProviderServicesPage() {
                 <Input id="service-title" required minLength={3} maxLength={120} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Home electrical wiring repair" className="mt-2" />
               </div>
               <div>
-                <Label htmlFor="service-description">Description</Label>
+                <Label htmlFor="service-description">Description <span className="font-normal text-muted-foreground">(at least 20 characters)</span></Label>
                 <Textarea
                   id="service-description"
                   required
-                  minLength={10}
+                  minLength={20}
                   maxLength={2000}
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}

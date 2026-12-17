@@ -14,7 +14,7 @@ export function isSkilloraPricingModel(value: string): value is SkilloraPricingM
 
 export const serviceInput = z.object({
   title: z.string().trim().min(3).max(120),
-  description: z.string().trim().min(10).max(2000),
+  description: z.string().trim().min(20).max(2000),
   pricingModel: z.enum(pricingModels),
   priceAmount: z.number().int().min(1).max(10_000_000),
 });
@@ -39,8 +39,9 @@ export const searchSkilloraServices = createServerFn({ method: "GET" })
 
     let request = supabaseAdmin
       .from("skillora_services")
-      .select("id, title, description, pricing_model, price_amount, currency, provider_profile_id")
+      .select("id, title, description, pricing_model, price_amount, currency, provider_profile_id, skillora_provider_profiles!inner(id, business_name, headline, verification_status)")
       .eq("status", "published")
+      .eq("skillora_provider_profiles.verification_status", "approved")
       .order("created_at", { ascending: false })
       .limit(60);
 
@@ -56,23 +57,10 @@ export const searchSkilloraServices = createServerFn({ method: "GET" })
       throw new Error("Services could not be loaded right now.");
     }
 
-    const providerIds = [...new Set(services.map((service) => service.provider_profile_id))];
-    const { data: providers, error: providersError } =
-      providerIds.length > 0
-        ? await supabaseAdmin.from("skillora_provider_profiles").select("id, business_name, headline, verification_status").in("id", providerIds)
-        : { data: [], error: null };
-
-    if (providersError) {
-      console.error("Provider details could not be loaded:", providersError.message);
-      throw new Error("Services could not be loaded right now.");
-    }
-
-    const providerById = new Map(providers.map((provider) => [provider.id, provider]));
-
     return services
       .map((service) => {
-        const provider = providerById.get(service.provider_profile_id);
-        if (!provider || provider.verification_status !== "approved") return null;
+        const provider = service.skillora_provider_profiles;
+        if (!provider || Array.isArray(provider)) return null;
         const summary: SkilloraServiceSummary = {
           id: service.id,
           title: service.title,
@@ -87,8 +75,7 @@ export const searchSkilloraServices = createServerFn({ method: "GET" })
         };
         return summary;
       })
-      .filter((service): service is SkilloraServiceSummary => service !== null)
-      .toSorted((a, b) => Number(b.verificationStatus === "approved") - Number(a.verificationStatus === "approved"));
+      .filter((service): service is SkilloraServiceSummary => service !== null);
   });
 
 export const getSkilloraServiceForBooking = createServerFn({ method: "GET" })
@@ -115,7 +102,7 @@ export const getSkilloraServiceForBooking = createServerFn({ method: "GET" })
       .eq("id", service.provider_profile_id)
       .maybeSingle();
 
-    if (providerError || !provider) {
+    if (providerError || !provider || provider.verification_status !== "approved") {
       console.error("Provider could not be loaded:", providerError?.message);
       return null;
     }
