@@ -20,6 +20,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { SkilloraHeader } from "@/components/skillora-header";
 import { Button } from "@/components/ui/button";
 import { getPublicFeedback } from "@/lib/feedback.functions";
+import { komarapalayamLocalities, suggestedServiceCategories } from "@/lib/komarapalayam-localities";
 import { professionCount } from "@/lib/profession-catalog";
 
 const categories = [
@@ -134,8 +135,14 @@ function HomePage() {
                     value={service}
                     onChange={(event) => setService(event.target.value)}
                     placeholder="What do you need help with?"
+                    list="home-service-suggestions"
                     className="h-12 w-full rounded-md border border-input bg-card pl-12 pr-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
+                  <datalist id="home-service-suggestions">
+                    {suggestedServiceCategories.map((category) => (
+                      <option key={category} value={category} />
+                    ))}
+                  </datalist>
                 </div>
                 <div className="relative">
                   <MapPin className="pointer-events-none absolute left-4 top-3.5 size-5 text-muted-foreground" />
@@ -146,15 +153,24 @@ function HomePage() {
                     id="home-location-search"
                     value={location}
                     onChange={(event) => setLocation(event.target.value)}
-                    placeholder="Your city or area"
+                    placeholder="Komarapalayam or nearby area"
+                    list="home-location-suggestions"
                     className="h-12 w-full rounded-md border border-input bg-card pl-12 pr-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
+                  <datalist id="home-location-suggestions">
+                    {komarapalayamLocalities.map((locality) => (
+                      <option key={locality} value={locality} />
+                    ))}
+                  </datalist>
                 </div>
                 <Button type="submit" className="h-12">
                   Find services <ArrowRight className="size-4" />
                 </Button>
               </div>
             </form>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Serving Komarapalayam and nearby areas. You can also enter a custom area or pincode.
+            </p>
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-muted-foreground">
               <span className="flex items-center gap-2">
                 <BadgeCheck className="size-4 text-primary" /> Verified professionals

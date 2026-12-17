@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { SkilloraHeader } from "@/components/skillora-header";
 import { Button } from "@/components/ui/button";
+import { komarapalayamLocalities, suggestedServiceCategories } from "@/lib/komarapalayam-localities";
 import { professionCount, professionGroups } from "@/lib/profession-catalog";
 import { searchSkilloraServices } from "@/lib/skillora-services.functions";
 
@@ -88,8 +89,14 @@ function ServicesPage() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Try electrician, tutor, photographer…"
+                list="service-search-suggestions"
                 className="h-12 w-full rounded-md border border-input bg-background pl-12 pr-4 text-sm text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               />
+              <datalist id="service-search-suggestions">
+                {suggestedServiceCategories.map((category) => (
+                  <option key={category} value={category} />
+                ))}
+              </datalist>
             </div>
             <div className="relative">
               <MapPin className="pointer-events-none absolute left-4 top-3.5 size-5 text-muted-foreground" />
@@ -100,14 +107,23 @@ function ServicesPage() {
                 id="service-location-search"
                 value={searchLocation}
                 onChange={(event) => setSearchLocation(event.target.value)}
-                placeholder="City or area"
+                placeholder="Komarapalayam or nearby area"
+                list="service-location-suggestions"
                 className="h-12 w-full rounded-md border border-input bg-background pl-12 pr-4 text-sm text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               />
+              <datalist id="service-location-suggestions">
+                {komarapalayamLocalities.map((locality) => (
+                  <option key={locality} value={locality} />
+                ))}
+              </datalist>
             </div>
             <Button type="submit">
               Search services <Search className="size-4" />
             </Button>
           </form>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Start with a Komarapalayam locality or enter a custom area or pincode.
+          </p>
         </div>
       </section>
       <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8">

@@ -3,6 +3,6 @@
 - [ ] Complete professional verification, messaging, and availability tools.
 - [x] Add professional service listings and a protected customer booking flow.
 - [x] Show community app feedback and optional user feedback photos on the home page.
-- [ ] Real workers will register their profiles; show them in search after profile verification and service publishing.
+- [ ] Launch Komarapalayam local discovery, richer professional and customer profiles, availability, and booking management for real registered professionals.
 - [ ] Connect an approved payment provider for payments, refunds, commissions, and payouts.
 - [ ] Complete administrator safety tools and end-to-end security checks.
